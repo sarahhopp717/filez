@@ -1,11 +1,10 @@
 import express from "express";
 import * as queries from "../db/queries/queries.js";
-import db from "../db/client.js"; // You need this for the direct db.query calls
+import db from "../db/client.js";
 
 const router = express.Router();
 
 // 1. GET /files
-// Note: If this is mounted at /api/folders, this URL becomes /api/folders/files
 router.get("/files", async (req, res) => {
   const files = await queries.getAllFiles();
   res.send(files);
@@ -22,7 +21,6 @@ router.get("/:id", async (req, res) => {
   const folder = await queries.getFolderWithFiles(req.params.id);
   if (!folder) return res.status(404).send("Folder not found");
 
-  // Fix: Check if files[0] is null (result of json_agg on empty join)
   if (folder.files && folder.files[0] === null) {
     folder.files = [];
   }
